@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 IMAGE=${IMAGE:-ghcr.io/catie-aq/dolibarr}
-VERSION=$(grep -oP "define\('DOL_VERSION', '\K[^']+" htdocs/filefunc.inc.php)
+VERSION=$(docker/catie/dol-version htdocs)
 BUILD="$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)"
 docker build --pull --no-cache -f docker/catie/Dockerfile \
 	--build-arg DOLI_VERSION="$VERSION" --build-arg CATIE_BUILD="$BUILD" \

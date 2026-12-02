@@ -93,7 +93,7 @@ RUN set -eux; \
 	rm -rf /var/www/localhost/htdocs; \
 	ln -s /var/www/html /var/www/localhost/htdocs
 
-# Version Dolibarr du code (DOL_VERSION de htdocs/filefunc.inc.php, lue par build.sh) :
+# Version Dolibarr du code (lue par build.sh avec docker/catie/dol-version) :
 # l'entrypoint s'en sert pour décider des migrations. CATIE_BUILD : date et commit de
 # la construction, affichés dans /var/www/html/catie.version.
 ARG DOLI_VERSION
@@ -149,12 +149,13 @@ VOLUME /var/www/documents
 COPY --chown=apache:root htdocs/ /var/www/html/
 COPY --chown=apache:root docker/catie/modules/ /var/www/html/custom/
 COPY scripts/ /usr/src/dolibarr/scripts/
+COPY --chmod=755 docker/catie/dol-version /usr/local/bin/dol-version
 RUN set -eux; \
 	chmod -R a-w /var/www/html; \
 	chmod 775 /var/www/html/custom; \
 	chmod +x /usr/src/dolibarr/scripts/*; \
 	test -n "${DOLI_VERSION}"; \
-	grep -q "define('DOL_VERSION', '${DOLI_VERSION}')" /var/www/html/filefunc.inc.php; \
+	test "$(dol-version /var/www/html)" = "${DOLI_VERSION}"; \
 	echo "${DOLI_VERSION}-catie ${CATIE_BUILD}" > /var/www/html/catie.version
 
 WORKDIR /var/www/html
