@@ -1,0 +1,15 @@
+#!/bin/sh
+# Version Dolibarr d'un dossier htdocs : dol-version <htdocs>
+# Jusqu'à la 22 : define('DOL_VERSION', 'x.y.z') dans filefunc.inc.php ;
+# depuis la 23 : DOL_MAJOR_VERSION et DOL_MINOR_VERSION dans version.inc.php.
+set -eu
+htdocs=${1:?usage: dol-version <htdocs>}
+const() { grep -oE "define\('$1', '[^']+'\)" "$2" 2>/dev/null | head -n 1 | cut -d"'" -f4; }
+v=$(const DOL_VERSION "$htdocs/filefunc.inc.php" || true)
+if [ -z "$v" ] && [ -f "$htdocs/version.inc.php" ]; then
+	major=$(const DOL_MAJOR_VERSION "$htdocs/version.inc.php")
+	minor=$(const DOL_MINOR_VERSION "$htdocs/version.inc.php")
+	[ -n "$major" ] && [ -n "$minor" ] && v="$major.$minor"
+fi
+[ -n "$v" ] || { echo "dol-version : version introuvable dans $htdocs" >&2; exit 1; }
+echo "$v"
