@@ -117,6 +117,8 @@ ENV DOLI_DB_ROOT_PASSWORD=''
 ENV DOLI_ADMIN_LOGIN=admin
 ENV DOLI_ADMIN_PASSWORD=dolibarr
 ENV DOLI_MODULES=''
+# CATIE : modules activés au démarrage s'ils ne le sont pas (ex. "modGaaspard")
+ENV DOLI_ACTIVATE_MODULES=''
 
 ENV DOLI_URL_ROOT='http://localhost'
 
@@ -158,6 +160,10 @@ RUN set -eux; \
 WORKDIR /var/www/html
 
 EXPOSE 80/tcp
+
+# Activation des modules de DOLI_ACTIVATE_MODULES au démarrage (docker-entrypoint). Sous
+# /var/www/html pour rester dans l'open_basedir de PHP.
+COPY --chown=apache:root --chmod=444 docker/catie/activate-modules.php /var/www/html/catie-activate-modules.php
 
 COPY docker/catie/docker-entrypoint /usr/local/bin/
 ENTRYPOINT ["docker-entrypoint"]
