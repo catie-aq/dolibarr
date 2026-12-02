@@ -196,4 +196,12 @@ if [ -f /var/www/documents/install.lock ]; then
 	echo $image_version > /var/www/documents/install.version
 fi
 
+# CATIE : modules à activer s'ils ne le sont pas (DOLI_ACTIVATE_MODULES="modGaaspard modX"),
+# par exemple sur une base rechargée d'un dump ou au premier passage sur l'image. Un échec
+# (base pas encore prête…) n'empêche pas Apache de démarrer.
+if [ -n "${DOLI_ACTIVATE_MODULES:-}" ] && [ -f /var/www/documents/install.lock ]; then
+	run_as "php84 /var/www/html/catie-activate-modules.php ${DOLI_ACTIVATE_MODULES}" \
+		|| echo "Avertissement : activation de ${DOLI_ACTIVATE_MODULES} impossible, à relancer à la main."
+fi
+
 exec "$@"
