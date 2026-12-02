@@ -1,0 +1,35 @@
+# Image Dolibarr CATIE (Gaaspard) — voir docker/catie/README.md.
+#
+# - à chaque push sur une branche catie/<version> : nouvelle image ;
+# - chaque lundi : reconstruction de la branche par défaut du fork (la branche catie/<version>
+#   déployée), pour prendre les correctifs de sécurité d'Alpine et de PHP ;
+# - à la main (workflow_dispatch), sur n'importe quelle branche catie/<version>.
+name: Image Dolibarr CATIE
+
+on:
+  push:
+    branches: ['catie/**']
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    if: github.repository == 'catie-aq/dolibarr'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Connexion à ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier
+        run: docker/catie/build.sh --push
