@@ -67,6 +67,7 @@ $toselect = GETPOST('toselect', 'array');
 
 $id = GETPOSTINT('id');
 $ref = GETPOST('ref', 'alpha');
+
 $taskref = GETPOST('taskref', 'alpha');
 
 // Load variable for pagination
@@ -161,13 +162,16 @@ $budget_amount = GETPOSTFLOAT('budget_amount');
 $billable = (GETPOST('billable', 'aZ') == 'yes' ? 1 : 0);
 $label = GETPOST('label', 'alpha');
 $description = GETPOST('description', 'restricthtml');
-$planned_workloadhour = (GETPOSTISSET('planned_workloadhour') ? GETPOSTINT('planned_workloadhour') : '');
-$planned_workloadmin = (GETPOSTISSET('planned_workloadmin') ? GETPOSTINT('planned_workloadmin') : '');
-if (GETPOSTISSET('planned_workloadhour') || GETPOSTISSET('planned_workloadmin')) {
-	$planned_workload = (int) $planned_workloadhour * 3600 + (int) $planned_workloadmin * 60;
-} else {
-	$planned_workload = '';
-}
+#$planned_workloadhour = (GETPOSTISSET('planned_workloadhour') ? GETPOSTINT('planned_workloadhour') : '');
+#$planned_workloadmin = (GETPOSTISSET('planned_workloadmin') ? GETPOSTINT('planned_workloadmin') : '');
+#if (GETPOSTISSET('planned_workloadhour') || GETPOSTISSET('planned_workloadmin')) {
+#	$planned_workload = (int) $planned_workloadhour * 3600 + (int) $planned_workloadmin * 60;
+#} else {
+#	$planned_workload = '';
+#}
+
+$planned_workload = GETPOST('planned_workload', 'int');
+
 
 // Definition of fields for list
 $arrayfields = array(
@@ -791,12 +795,14 @@ if ($action == 'create' && $user->hasRight('projet', 'creer') && (empty($object-
 	}
 
 	// Ref
+  // TODO: Catie Ref here ?
 	print '<tr><td class="titlefieldcreate"><span class="fieldrequired">'.$langs->trans("Ref").'</span></td><td>';
-	if (empty($duplicate_code_error)) {
-		print(GETPOSTISSET("ref") ? GETPOST("ref", 'alpha') : $defaultref);
-	} else {
-		print $defaultref;
-	}
+	// if (empty($duplicate_code_error)) {
+	// 	print(GETPOSTISSET("ref") ? GETPOST("ref", 'alpha') : $defaultref);
+	// } else {
+	// 	print $defaultref;
+	// }
+  print 'Mis automatiquement : <b>RefProjet-TYPE libellé</b>,  ex:  PJ-555-WP Lot 1';
 	print '<input type="hidden" name="taskref" value="'.(GETPOSTISSET("ref") ? GETPOST("ref", 'alpha') : $defaultref).'">';
 	print '</td></tr>';
 
@@ -831,7 +837,12 @@ if ($action == 'create' && $user->hasRight('projet', 'creer') && (empty($object-
 	}
 	print '</td></tr>';
 
-	// Billable
+  if ($object->opp_percent < 100) {
+    print '<tr><td colspan="2" class="warning"> Attention, ce projet n\'est pas encore gagné :
+    faites son passage en projet dans Gaaspard avant de créer une tâche de travail. </td></tr>';
+  }
+
+// Billable
 	print '<tr><td>'.$langs->trans("Billable").'</td><td>';
 	print $form->selectyesno('billable');
 	print '</td></tr>';
@@ -839,7 +850,7 @@ if ($action == 'create' && $user->hasRight('projet', 'creer') && (empty($object-
 	// Date start task
 	print '<tr><td>'.$langs->trans("DateStart").'</td><td>';
 	print img_picto('', 'action', 'class="pictofixedwidth"');
-	print $form->selectDate((!empty($date_start) ? $date_start : ''), 'date_start', 1, 1, 0, '', 1, 1);
+	print $form->selectDate((!empty($date_start) ? $date_start : ''), 'date_start', 0, 0, 0, '', 1, 1);
 	print '</td></tr>';
 
 	// Date end task
@@ -851,8 +862,9 @@ if ($action == 'create' && $user->hasRight('projet', 'creer') && (empty($object-
 	// Planned workload
 	print '<tr><td>'.$langs->trans("PlannedWorkload").'</td><td>';
 	print img_picto('', 'clock', 'class="pictofixedwidth"');
-	print $form->select_duration('planned_workload', $planned_workload, 0, 'text');
+  print '<input  type="number" step="0.1" name="planned_workload" autofocus class="minwidth200" value="'.$planned_workload.'">';
 	print '</td></tr>';
+  
 
 	// Progress
 	print '<tr><td>'.$langs->trans("ProgressDeclared").'</td><td colspan="3">';
