@@ -57,7 +57,12 @@ maintenance si l'on veut.
   (`docker/catie/modules/`).
 
 Restent montés par Gaaspard : `conf/conf.php`, `/var/www/documents`, et ce qui évolue avec le
-Rails (module `gaaspard`).
+Rails (module `gaaspard`, dans `custom/gaaspard`).
+
+`DOLI_ACTIVATE_MODULES="modGaaspard"` (variable d'environnement, ajout CATIE à l'entrypoint) :
+au démarrage, active les modules listés **s'ils ne le sont pas encore** — base rechargée d'un
+dump, premier déploiement. Un module déjà actif n'est pas touché ; un échec n'empêche pas
+Apache de démarrer (message dans les logs).
 
 ```bash
 docker/catie/build.sh           # construit <version>-catie et <version>-catie-<AAAAMMJJ>-<commit>
